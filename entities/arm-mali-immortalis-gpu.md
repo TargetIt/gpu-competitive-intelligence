@@ -76,6 +76,56 @@ Valhall v9-v10 (2019)— G57, G77, G78, G310, G510, G610
 | **AFRC 压缩** | 自有定帧率压缩 |
 | **高端品牌** | Immortalis 系列对标苹果/高通旗舰 |
 
+---
+
+## 深度技术创新
+
+### 1. DVS (Deferred Vertex Shading) — 几何管线革新
+**技术点**: 延迟顶点着色到可见性判断之后
+**原理**: 传统管线 Vertex Shader → Tile Binning → Fragment Shader。DVS 改为：Tile Binning → 可见性判断 → Vertex Shader（仅可见图元）→ Fragment Shader。
+**效果**: 内存带宽 **-40%**，性能 +15%。这是近 5 年移动 GPU 几何管线最重要的创新。
+**参考**: ARM Community Blog — 5th Gen GPU Architecture [(link)](https://community.arm.com/arm-community-blogs/b/graphics-and-gaming-blog)
+
+### 2. FMA Block 翻倍 + Matrix Multiply — 执行引擎
+**技术点**: Valhall 4th Gen 执行引擎重构
+**原理**: 4th Gen 将 FMA (Fused Multiply-Add) block 大小翻倍，并新增 Matrix Multiply 指令——在 shader core 内提供基础 ML 加速能力。
+**参考**: ARM TCS22 发布
+
+### 3. CSF (Command Stream Frontend) — 固件调度
+**技术点**: 固件替代硬件 Job Manager
+**原理**: Valhall 3rd Gen (G710) 用 CSF 固件调度器替代传统的固定功能 Job Manager。CSF 运行在 GPU 微控制器上，可固件升级，支持更灵活的上下文切换和抢占。
+**参考**: Panfrost 驱动文档 [(link)](https://docs.mesa3d.org/drivers/panfrost.html)
+
+### 4. AFRC (ARM Fixed Rate Compression) — 带宽压缩
+**技术点**: 定帧率压缩
+**原理**: 4th Gen 引入的 AFRC 与 AFBC 互补。AFRC 针对固定功能管线（tile resolve、display output）做无损压缩，减少 DRAM 带宽。
+**参考**: ARM Developer — Frame Buffer Compression [(link)](https://developer.arm.com/Architectures/Frame%20Buffer%20Compression)
+
+### 5. Forward Pixel Kill — 着色中 Overdraw 消除
+**技术点**: 着色进行中的像素终止
+**原理**: Midgard 2nd 起支持，在像素着色进行中检测到被遮挡时提前终止。不如 Apple HSR 彻底（提前终止而非完全跳过），但比 Qualcomm LRZ 精确。
+**参考**: ARM Mali Wikipedia [(link)](https://en.wikipedia.org/wiki/Mali_(processor))
+
+## 完整参考列表
+
+### ARM 官方
+- ARM GPU Architecture: https://developer.arm.com/Architectures/GPU%20Architecture
+- ARM Ray Tracing Guide: https://developer.arm.com/documentation/101897/latest/Ray-tracing
+- ARM AFBC/AFRC Specification: https://developer.arm.com/Architectures/Frame%20Buffer%20Compression
+- ARM Community Blog — 5th Gen GPU: https://community.arm.com/arm-community-blogs/b/graphics-and-gaming-blog
+
+### 开源驱动 / 逆向工程
+- Panfrost Mesa 驱动: https://docs.mesa3d.org/drivers/panfrost.html
+- PanVK Vulkan 驱动: https://docs.mesa3d.org/drivers/panvk.html
+
+### Wikipedia
+- Mali (processor): https://en.wikipedia.org/wiki/Mali_(processor)
+
+### 相关 Wiki 页面
+- [[tile-based-rendering-deep-dive]] — TBDR vs TBR 对比
+- [[early-z-visibility-techniques]] — HSR/LRZ/DVS 技术对比
+- [[mobile-gpu-tech-innovations-2020-2026]] — 三强产品演进全景表
+
 ## 与苹果/高通的关键差异
 
 - ARM 是 **IP 授权商**，不是芯片设计者——取决于 SoC 厂商的集成水平

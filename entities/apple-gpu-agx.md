@@ -72,3 +72,54 @@ Apple 自研 GPU，内部代号 **AGX**，集成于 Apple Silicon 全系 SoC（A
 | **动态缓存** | 第二代，优化 GPU 内存分配 |
 | **Mesh Shading** | 硬件加速，M3 起引入 |
 | **多 Die 封装** | Fusion Architecture (M5 Pro/Max) |
+
+---
+
+## 深度技术创新
+
+### 1. HSR (Hidden Surface Removal) — Visibility
+**技术点**: 逐像素精确可见性判断
+**原理**: 在 Tile Binning 完成后，Fragment Shading 前，HSR 固定功能单元对每个 tile 执行深度比较，产出"可见像素列表"。只有这些像素进入着色阶段。
+**效果**: **100% 消除 Overdraw**——每像素至多着色 1 次。
+**与竞品差异**: Adreno 的 LRZ 是 4×4 block 级近似判断，ARM 的 Forward Pixel Kill 是着色中的打断——都不如 Apple HSR 精确彻底。
+**参考**: Asahi Linux AGX 逆向文档 [(link)](https://asahilinux.org/docs/hw/soc/agx/)
+
+### 2. Dynamic Caching — 片上内存管理
+**技术点**: 运行时动态分配片上 SRAM
+**原理**: 传统 GPU 在编译期静态划分寄存器/threadgroup/tile 内存。Dynamic Caching 在运行时按任务需求动态分配——充分利用片上 SRAM，减少 register spilling，提高 GPU 利用率。
+**来源**: Apple 称为"Apple GPU 历史上最大的重新设计" (WWDC Tech Talk 111375)
+
+### 3. Neural Accelerator per GPU Core — AI 融合
+**技术点**: GPU 核内 AI 推理加速单元
+**原理**: M5 在每个 GPU 核内嵌入专用 Neural Accelerator（区别于独立的 Neural Engine），通过 Metal 4 Tensor API 编程。支持矩阵乘法、卷积、注意力等 ML 原语。**这是对标 NVIDIA Tensor Cores 的分布式方案**。
+**效果**: M5 GPU AI 性能 = 4× M4 GPU = 6× M1 GPU
+
+### 4. UltraFusion → Fusion Architecture — 多 Die 封装
+**技术点**: 硅中介层互联 → 双 die 键合
+**演化**:
+- **UltraFusion** (M1/M2 Ultra): 2.5 TB/s 硅中介层连接两个相同 Max die
+- **Fusion Architecture** (M5 Pro/Max): 两个异构 die **键合为单一逻辑 SoC**，分布 CPU/GPU/NPU/内存控制器
+
+## 完整参考列表
+
+### Apple 官方
+- M1 PR: https://www.apple.com/newsroom/2020/11/apple-unleashes-m1/
+- M3 PR: https://www.apple.com/newsroom/2023/10/apple-unveils-m3-m3-pro-and-m3-max/
+- M4 Pro/Max PR: https://www.apple.com/newsroom/2024/10/apple-introduces-m4-pro-and-m4-max
+- M5 PR: https://www.apple.com/newsroom/2025/10/apple-unleashes-m5/
+- M5 Pro/Max PR: https://www.apple.com/newsroom/2026/03/apple-debuts-m5-pro-and-m5-max/
+
+### WWDC 技术 Session
+- WWDC 2020 (TBDR for Mac): https://developer.apple.com/videos/play/wwdc2020/10631
+- WWDC 2022 (Metal 3 Mesh Shaders): https://developer.apple.com/videos/play/wwdc2022/10066
+- Tech Talk 111375 (M3 Dynamic Caching): https://developer.apple.com/videos/play/tech-talks/111375
+
+### 反向工程 / 第三方分析
+- Asahi Linux AGX Docs: https://asahilinux.org/docs/hw/soc/agx/
+- AnandTech M1 Max GPU: https://www.anandtech.com/show/17024/apple-m1-max-performance-review/6
+- AnandTech M1 Ultra: https://www.anandtech.com/show/17306
+
+### 相关 Wiki 页面
+- [[tile-based-rendering-deep-dive]] — TBDR vs TBR 对比
+- [[early-z-visibility-techniques]] — HSR/LRZ/DVS 技术对比
+- [[mobile-gpu-tech-innovations-2020-2026]] — 三强产品演进全景表
